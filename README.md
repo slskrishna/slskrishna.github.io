@@ -41,18 +41,18 @@ Set `analytics` in `src/data/profile.ts` once you select a host (`'none'`, `'pla
 
 ## Deployment (GitHub Pages)
 
-This repository is pre-configured for **GitHub Pages** at `https://slsk1998.github.io` via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
+This repository is pre-configured for **GitHub Pages** at `https://slskrishna.github.io` via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
 
-1. Create a public GitHub repository named **`slsk1998.github.io`** (no README/license).
+1. Create a public GitHub repository named **`slskrishna.github.io`** (no README/license).
 2. Push this folder to `main`:
    ```bash
    git init -b main
    git add .
    git commit -m "Initial portfolio site"
-   git remote add origin https://github.com/slsk1998/slsk1998.github.io.git
+   git remote add origin https://github.com/slskrishna/slskrishna.github.io.git
    git push -u origin main
    ```
 3. In the repo on GitHub, go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
-4. Every push to `main` automatically builds and publishes the site to `https://slsk1998.github.io`.
+4. Every push to `main` automatically builds and publishes the site to `https://slskrishna.github.io`.
 
-> If you later use a different repo name instead of `slsk1998.github.io`, add `base: '/<repo-name>'` in `astro.config.mjs` and update `site`, `seo.siteUrl`, and `public/robots.txt`.
+> If you later use a different repo name instead of `slskrishna.github.io`, add `base: '/<repo-name>'` in `astro.config.mjs` and update `site`, `seo.siteUrl`, and `public/robots.txt`.

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://slsk1998.github.io/sitemap-index.xml
+Sitemap: https://slskrishna.github.io/sitemap-index.xml

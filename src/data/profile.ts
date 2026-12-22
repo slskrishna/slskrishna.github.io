@@ -117,7 +117,7 @@ export const profile: SiteProfile = {
     title: 'Seelam Lakshmi Sai Krishna — AI, ML & Computer Vision Engineer',
     description:
       'Software Engineer III at Google and ex-Staff Engineer with 7+ years building production agentic workflows, computer vision systems, deep learning pipelines, and quantization workflows. B.Tech CSE, IIT Delhi.',
-    siteUrl: 'https://slsk1998.github.io',
+    siteUrl: 'https://slskrishna.github.io',
     ogImage: '/images/og-image.jpg',
   },
   hero: {
@@ -137,7 +137,7 @@ export const profile: SiteProfile = {
   contact: {
     email: 'slskrishna1998@gmail.com',
     linkedin: 'https://www.linkedin.com/in/sai-krishna-065917118/',
-    github: 'https://github.com/slsk1998',
+    github: 'https://github.com/slskrishna',
   },
   features: {
     // Hidden by default until real project case studies are added in `src/content/projects/`.
