@@ -1,0 +1,85 @@
+---
+import { profile } from '../data/profile';
+
+const sectionNumber = profile.features.showProjects ? '04' : '03';
+
+function formatHighlight(text: string): string {
+  const escaped = text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+  return escaped.replace(
+    /\*\*(.+?)\*\*/g,
+    '<strong class="font-semibold text-[var(--fg)]">$1</strong>'
+  );
+}
+---
+
+<section
+  id="patents"
+  class="scroll-mt-20 border-t border-[var(--border)] py-20 sm:py-24"
+>
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <div class="reveal mb-12 max-w-2xl space-y-3">
+      <p class="section-eyebrow">{sectionNumber} / Recognition</p>
+      <h2 class="text-3xl font-bold text-[var(--fg)] sm:text-4xl">
+        Patents &amp; Achievements
+      </h2>
+      <p class="text-[var(--fg-muted)]">
+        Applied inventions across AI, voice, IoT, and financial validation—alongside engineering and academic honors.
+      </p>
+    </div>
+
+    <!-- Patents 2x2 Grid -->
+    <div class="space-y-4">
+      <h3 class="font-mono text-xs uppercase tracking-[0.14em] text-[var(--fg-subtle)]">
+        Patents ({profile.patents.length})
+      </h3>
+      <div class="grid gap-4 md:grid-cols-2">
+        {profile.patents.map((patent, idx) => (
+          <article
+            class="reveal glass-card flex items-start gap-4 rounded-2xl p-6"
+            style={`transition-delay: ${Math.min(idx * 60, 200)}ms`}
+          >
+            <div
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] font-mono text-xs font-medium text-[var(--accent)]"
+              aria-hidden="true"
+            >
+              {String(idx + 1).padStart(2, '0')}
+            </div>
+            <p class="text-[0.95rem] font-medium leading-relaxed text-[var(--fg)]">
+              {patent.title}
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <!-- Achievements List -->
+    {profile.achievements.length > 0 && (
+      <div class="mt-10 space-y-4">
+        <h3 class="font-mono text-xs uppercase tracking-[0.14em] text-[var(--fg-subtle)]">
+          Honors &amp; Awards
+        </h3>
+        <div class="grid gap-3 md:grid-cols-3">
+          {profile.achievements.map((item, idx) => (
+            <article
+              class="reveal glass-card flex flex-col justify-between gap-4 rounded-2xl p-5"
+              style={`transition-delay: ${Math.min(idx * 60, 180)}ms`}
+            >
+              <p
+                class="text-sm leading-relaxed text-[var(--fg-muted)]"
+                set:html={formatHighlight(item.title)}
+              />
+              <span class="inline-flex w-fit shrink-0 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--accent-soft)] px-3 py-1 font-mono text-[0.72rem] text-[var(--accent)]">
+                {item.date}
+              </span>
+            </article>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</section>

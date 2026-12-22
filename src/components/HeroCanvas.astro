@@ -1,0 +1,203 @@
+---
+/**
+ * Lightweight interactive particle/node network canvas for the Hero section.
+ * - Adapts colors to Dark / Light theme tokens
+ * - Gently reacts to pointer movement
+ * - Pauses when off-screen or when the browser tab is hidden
+ * - Respects `prefers-reduced-motion` (renders a crisp static frame)
+ */
+---
+
+<canvas
+  id="neural-hero-canvas"
+  class="pointer-events-none absolute inset-0 h-full w-full"
+  aria-hidden="true"
+></canvas>
+
+<script is:inline>
+  (function () {
+    var canvas = document.getElementById('neural-hero-canvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var nodes = [];
+    var width = 0;
+    var height = 0;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var rafId = null;
+    var isVisible = true;
+    var pointer = { x: null, y: null };
+    var palette = readPalette();
+
+    function readPalette() {
+      var styles = getComputedStyle(document.documentElement);
+      return {
+        node: (styles.getPropertyValue('--canvas-node') || '34, 211, 238').trim(),
+        line: (styles.getPropertyValue('--canvas-line') || '6, 182, 212').trim(),
+        alpha: parseFloat(styles.getPropertyValue('--canvas-alpha') || '0.5'),
+      };
+    }
+
+    function createNodes() {
+      var area = width * height;
+      var count = Math.max(26, Math.min(72, Math.round(area / 19000)));
+      nodes = [];
+      for (var i = 0; i < count; i++) {
+        nodes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.38,
+          vy: (Math.random() - 0.5) * 0.38,
+          r: Math.random() * 1.8 + 1.1,
+        });
+      }
+    }
+
+    function resize() {
+      var rect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : canvas.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      createNodes();
+      drawFrame();
+    }
+
+    function drawFrame() {
+      ctx.clearRect(0, 0, width, height);
+      var maxDist = width < 640 ? 110 : 148;
+      var pointerDist = 175;
+
+      // Update positions
+      if (!reducedMotion) {
+        for (var i = 0; i < nodes.length; i++) {
+          var n = nodes[i];
+          n.x += n.vx;
+          n.y += n.vy;
+
+          if (n.x < 0 || n.x > width) n.vx *= -1;
+          if (n.y < 0 || n.y > height) n.vy *= -1;
+          n.x = Math.max(0, Math.min(width, n.x));
+          n.y = Math.max(0, Math.min(height, n.y));
+        }
+      }
+
+      // Draw connecting edges
+      for (var a = 0; a < nodes.length; a++) {
+        var na = nodes[a];
+        for (var b = a + 1; b < nodes.length; b++) {
+          var nb = nodes[b];
+          var dx = na.x - nb.x;
+          var dy = na.y - nb.y;
+          var distSq = dx * dx + dy * dy;
+          if (distSq < maxDist * maxDist) {
+            var dist = Math.sqrt(distSq);
+            var alpha = (1 - dist / maxDist) * palette.alpha * 0.42;
+            ctx.beginPath();
+            ctx.moveTo(na.x, na.y);
+            ctx.lineTo(nb.x, nb.y);
+            ctx.strokeStyle = 'rgba(' + palette.line + ',' + alpha.toFixed(3) + ')';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        // Subtle link toward pointer
+        if (pointer.x !== null && pointer.y !== null) {
+          var pdx = na.x - pointer.x;
+          var pdy = na.y - pointer.y;
+          var pDistSq = pdx * pdx + pdy * pdy;
+          if (pDistSq < pointerDist * pointerDist) {
+            var pDist = Math.sqrt(pDistSq);
+            var pAlpha = (1 - pDist / pointerDist) * palette.alpha * 0.65;
+            ctx.beginPath();
+            ctx.moveTo(na.x, na.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.strokeStyle = 'rgba(' + palette.node + ',' + pAlpha.toFixed(3) + ')';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw nodes
+      for (var k = 0; k < nodes.length; k++) {
+        var nk = nodes[k];
+        ctx.beginPath();
+        ctx.arc(nk.x, nk.y, nk.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(' + palette.node + ',' + (palette.alpha * 0.9).toFixed(3) + ')';
+        ctx.fill();
+      }
+    }
+
+    function loop() {
+      if (!isVisible || document.hidden || reducedMotion) {
+        rafId = null;
+        return;
+      }
+      drawFrame();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function start() {
+      if (!reducedMotion && rafId === null && isVisible && !document.hidden) {
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    // Track pointer inside hero section
+    var hero = canvas.parentElement;
+    if (hero && !reducedMotion) {
+      hero.addEventListener(
+        'pointermove',
+        function (e) {
+          var rect = hero.getBoundingClientRect();
+          pointer.x = e.clientX - rect.left;
+          pointer.y = e.clientY - rect.top;
+        },
+        { passive: true }
+      );
+      hero.addEventListener('pointerleave', function () {
+        pointer.x = null;
+        pointer.y = null;
+      });
+    }
+
+    // Pause when scrolled off-screen
+    if ('IntersectionObserver' in window && hero) {
+      var io = new IntersectionObserver(
+        function (entries) {
+          isVisible = entries[0] ? entries[0].isIntersecting : true;
+          if (isVisible) start();
+        },
+        { threshold: 0.05 }
+      );
+      io.observe(hero);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) start();
+    });
+
+    window.addEventListener('themechange', function () {
+      palette = readPalette();
+      drawFrame();
+    });
+
+    var resizeTimer;
+    window.addEventListener(
+      'resize',
+      function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 140);
+      },
+      { passive: true }
+    );
+
+    resize();
+    start();
+  })();
+</script>

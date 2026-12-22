@@ -1,0 +1,121 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile } from '../../data/profile';
+
+export async function getStaticPaths() {
+  if (!profile.features.showProjects) {
+    return [];
+  }
+  const projects = await getCollection('projects', ({ data }) => !data.draft);
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<BaseLayout
+  title={`${project.data.title} — ${profile.brand.name}`}
+  description={project.data.summary}
+  ogImage={project.data.coverImage ?? profile.seo.ogImage}
+  type="article"
+>
+  <article class="pt-28 pb-24 sm:pt-32">
+    <div class="mx-auto max-w-3xl px-5 sm:px-8">
+      <a
+        href="/#projects"
+        class="inline-flex items-center gap-2 font-mono text-xs text-[var(--fg-muted)] transition-colors hover:text-[var(--accent)]"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Back to Projects</span>
+      </a>
+
+      <header class="mt-8 border-b border-[var(--border)] pb-8">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="rounded-full border border-[var(--border)] bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs text-[var(--accent)]">
+            {project.data.category}
+          </span>
+          <span class="font-mono text-xs text-[var(--fg-subtle)]">{project.data.date}</span>
+          {project.data.role && (
+            <span class="font-mono text-xs text-[var(--fg-subtle)]">· {project.data.role}</span>
+          )}
+        </div>
+
+        <h1 class="mt-5 text-3xl font-bold leading-tight text-[var(--fg)] sm:text-4xl">
+          {project.data.title}
+        </h1>
+
+        <p class="mt-4 text-base leading-relaxed text-[var(--fg-muted)] sm:text-lg">
+          {project.data.summary}
+        </p>
+
+        {project.data.metrics.length > 0 && (
+          <ul class="mt-5 flex flex-wrap gap-2">
+            {project.data.metrics.map((metric) => (
+              <li class="rounded-md border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1.5 font-mono text-xs text-[var(--accent)]">
+                {metric}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {(project.data.repoUrl || project.data.demoUrl) && (
+          <div class="mt-6 flex flex-wrap gap-3">
+            {project.data.demoUrl && (
+              <a
+                href={project.data.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary text-xs"
+              >
+                Live Demo ↗
+              </a>
+            )}
+            {project.data.repoUrl && (
+              <a
+                href={project.data.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-secondary text-xs"
+              >
+                Source Code ↗
+              </a>
+            )}
+          </div>
+        )}
+      </header>
+
+      {project.data.coverImage && (
+        <div class="mt-8 overflow-hidden rounded-2xl border border-[var(--border)]">
+          <img
+            src={project.data.coverImage}
+            alt={project.data.title}
+            class="h-auto w-full object-cover"
+            loading="eager"
+          />
+        </div>
+      )}
+
+      <div class="case-study-prose mt-10">
+        <Content />
+      </div>
+
+      {project.data.stack.length > 0 && (
+        <footer class="mt-12 border-t border-[var(--border)] pt-8">
+          <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-[var(--fg-subtle)]">
+            Technologies Used
+          </h2>
+          <ul class="mt-3 flex flex-wrap gap-2">
+            {project.data.stack.map((tech) => (
+              <li class="tech-pill">{tech}</li>
+            ))}
+          </ul>
+        </footer>
+      )}
+    </div>
+  </article>
+</BaseLayout>

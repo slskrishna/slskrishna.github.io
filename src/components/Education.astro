@@ -1,0 +1,91 @@
+---
+import { profile } from '../data/profile';
+const sectionNumber = profile.features.showProjects ? '05' : '04';
+const hasCertifications = profile.certifications.length > 0;
+---
+
+<section
+  id="education"
+  class="scroll-mt-20 border-t border-[var(--border)] py-20 sm:py-24"
+>
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <div class="reveal mb-12 max-w-2xl space-y-3">
+      <p class="section-eyebrow">{sectionNumber} / Education</p>
+      <h2 class="text-3xl font-bold text-[var(--fg)] sm:text-4xl">
+        {hasCertifications ? 'Education & Certifications' : 'Academic Background'}
+      </h2>
+      <p class="text-[var(--fg-muted)]">
+        Foundational training in computer science, algorithms, and machine learning.
+      </p>
+    </div>
+
+    <div class={hasCertifications ? 'grid gap-6 lg:grid-cols-[1.3fr_1fr]' : 'max-w-3xl'}>
+      <!-- Education -->
+      <div class="space-y-4">
+        {hasCertifications && (
+          <h3 class="font-mono text-xs uppercase tracking-[0.14em] text-[var(--fg-subtle)]">
+            Education
+          </h3>
+        )}
+        {profile.education.map((edu, idx) => (
+          <article
+            class="reveal glass-card rounded-2xl p-6 sm:p-7"
+            style={`transition-delay: ${idx * 60}ms`}
+          >
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <h3 class="text-lg font-semibold text-[var(--fg)] sm:text-xl">{edu.degree}</h3>
+                <p class="mt-1 text-sm font-medium text-[var(--accent)]">
+                  {edu.institution}
+                  <span class="text-[var(--fg-subtle)]"> · {edu.location}</span>
+                </p>
+              </div>
+              <span class="inline-flex w-fit shrink-0 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs text-[var(--accent)]">
+                {edu.period}
+              </span>
+            </div>
+            {edu.details && (
+              <p class="mt-4 text-sm leading-relaxed text-[var(--fg-muted)]">{edu.details}</p>
+            )}
+          </article>
+        ))}
+      </div>
+
+      <!-- Certifications (renders automatically if added later) -->
+      {hasCertifications && (
+        <div class="space-y-4">
+          <h3 class="font-mono text-xs uppercase tracking-[0.14em] text-[var(--fg-subtle)]">
+            Certifications
+          </h3>
+          <div class="space-y-3">
+            {profile.certifications.map((cert, idx) => (
+              <article
+                class="reveal glass-card flex items-center justify-between gap-4 rounded-2xl p-5"
+                style={`transition-delay: ${idx * 60}ms`}
+              >
+                <div>
+                  <h4 class="text-sm font-semibold text-[var(--fg)]">{cert.name}</h4>
+                  <p class="mt-0.5 text-xs text-[var(--fg-muted)]">{cert.issuer}</p>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                  <span class="font-mono text-xs text-[var(--accent)]">{cert.year}</span>
+                  {cert.credentialUrl && (
+                    <a
+                      href={cert.credentialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="rounded-md border border-[var(--border)] px-2 py-1 font-mono text-[0.7rem] text-[var(--fg-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent)]"
+                      aria-label={`View credential for ${cert.name}`}
+                    >
+                      Verify ↗
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</section>

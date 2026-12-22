@@ -1,0 +1,150 @@
+---
+import { profile } from '../data/profile';
+import HeroCanvas from './HeroCanvas.astro';
+---
+
+<section
+  id="top"
+  class="relative overflow-hidden border-b border-[var(--border)] pt-28 pb-20 sm:pt-32 sm:pb-24 lg:min-h-[86vh] lg:flex lg:items-center"
+>
+  <!-- Subtle architectural grid + radial cyan glow -->
+  <div class="bg-grid-surface pointer-events-none absolute inset-0 opacity-80" aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute -top-32 left-1/2 h-[34rem] w-[58rem] -translate-x-1/2 rounded-full bg-[var(--accent)] opacity-[0.09] blur-[120px] dark:opacity-[0.12]"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[var(--bg)] to-transparent"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Interactive particle / node network canvas -->
+  <HeroCanvas />
+
+  <div class="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-8">
+    <div class="grid items-center gap-12 lg:grid-cols-[1.22fr_0.78fr] lg:gap-16">
+      <!-- Left Column: Intro, Tagline & CTAs -->
+      <div class="space-y-6">
+        <p class="section-eyebrow inline-flex items-center gap-2">
+          <span class="h-px w-7 bg-[var(--accent)]" aria-hidden="true"></span>
+          <span>{profile.hero.eyebrow}</span>
+        </p>
+
+        <h1 class="text-4xl font-bold leading-[1.08] tracking-tight text-[var(--fg)] sm:text-5xl lg:text-[3.5rem]">
+          {profile.hero.headline}{' '}
+          <span class="bg-gradient-to-r from-[var(--accent)] to-teal-400 bg-clip-text text-transparent">
+            {profile.hero.headlineAccent}
+          </span>
+        </h1>
+
+        <p class="max-w-xl text-base leading-relaxed text-[var(--fg-muted)] sm:text-[1.08rem]">
+          {profile.hero.tagline}
+        </p>
+
+        <!-- Focus keyword pills -->
+        <ul class="flex flex-wrap gap-2 pt-1" aria-label="Core focus areas">
+          {profile.hero.focusTags.map((tag) => (
+            <li class="tech-pill">{tag}</li>
+          ))}
+        </ul>
+
+        <!-- Primary & secondary CTAs -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a
+            href={profile.hero.resumeUrl}
+            download={profile.hero.resumeFileName}
+            class="btn-primary"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+            <span>Download Resume</span>
+          </a>
+
+          <a href="#experience" class="btn-secondary">
+            <span>View Experience</span>
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14" />
+              <path d="m19 12-7 7-7-7" />
+            </svg>
+          </a>
+        </div>
+
+        <!-- Minimal social & email links -->
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5 pt-3 text-sm text-[var(--fg-muted)]">
+          <button
+            type="button"
+            data-copy-email={profile.contact.email}
+            class="copy-email-btn inline-flex cursor-pointer items-center gap-1.5 font-mono text-xs transition-colors hover:text-[var(--accent)]"
+          >
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="16" x="2" y="4" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+            <span class="copy-email-label">{profile.contact.email}</span>
+          </button>
+
+          <span class="hidden h-3.5 w-px bg-[var(--border)] sm:inline-block" aria-hidden="true"></span>
+
+          <div class="inline-flex items-center gap-4">
+            <a
+              href={profile.contact.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 font-mono text-xs transition-colors hover:text-[var(--accent)]"
+            >
+              <span>LinkedIn</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+
+            <a
+              href={profile.contact.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 font-mono text-xs transition-colors hover:text-[var(--accent)]"
+            >
+              <span>GitHub</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Styled Portrait Card with subtle cyan glow -->
+      <div class="mx-auto w-full max-w-[340px] lg:ml-auto lg:mr-0 lg:max-w-[360px]">
+        <div class="group relative">
+          <!-- Outer soft cyan halo -->
+          <div
+            class="pointer-events-none absolute -inset-1 rounded-[1.6rem] bg-gradient-to-br from-[var(--accent)]/40 via-transparent to-teal-400/25 opacity-70 blur-lg transition-opacity duration-300 group-hover:opacity-100"
+            aria-hidden="true"
+          ></div>
+
+          <figure
+            class="glass-card relative overflow-hidden rounded-3xl border border-[var(--border-strong)] p-2.5"
+          >
+            <div class="relative aspect-[6/5] overflow-hidden rounded-2xl bg-[#070b14]">
+              <img
+                src={profile.hero.avatar}
+                alt={profile.hero.avatarAlt}
+                width="601"
+                height="499"
+                loading="eager"
+                decoding="async"
+                class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+            </div>
+
+            {profile.hero.avatarCaption && (
+              <figcaption class="flex items-center justify-between gap-2 px-2 pt-3 pb-1 font-mono text-[0.66rem] tracking-[0.11em] text-[var(--fg-muted)]">
+                <span class="whitespace-nowrap">{profile.hero.avatarCaption}</span>
+                <span class="whitespace-nowrap text-[var(--accent)]">{profile.hero.location}</span>
+              </figcaption>
+            )}
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

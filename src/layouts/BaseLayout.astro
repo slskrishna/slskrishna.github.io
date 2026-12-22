@@ -1,0 +1,204 @@
+---
+import '../styles/global.css';
+import { profile } from '../data/profile';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  canonicalPath?: string;
+  type?: 'website' | 'article';
+}
+
+const {
+  title = profile.seo.title,
+  description = profile.seo.description,
+  ogImage = profile.seo.ogImage,
+  canonicalPath,
+  type = 'website',
+} = Astro.props;
+
+const siteBase = Astro.site?.toString().replace(/\/$/, '') ?? profile.seo.siteUrl;
+const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, siteBase).toString();
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteBase}${ogImage}`;
+
+const sameAs = [
+  profile.contact.linkedin,
+  profile.contact.github,
+  profile.contact.scholar,
+  profile.contact.kaggle,
+].filter(Boolean);
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.brand.fullName,
+  alternateName: profile.brand.name,
+  jobTitle: profile.brand.jobTitle,
+  description: profile.seo.description,
+  url: siteBase,
+  image: profile.hero.avatar.startsWith('http')
+    ? profile.hero.avatar
+    : `${siteBase}${profile.hero.avatar}`,
+  sameAs,
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'Indian Institute of Technology, Delhi',
+  },
+  knowsAbout: [
+    'Computer Vision',
+    'Deep Learning',
+    'Quantization',
+    'Machine Learning',
+    'Artificial Intelligence',
+    'AI Agents',
+    'Tool Calling',
+  ],
+};
+
+const { analytics } = profile;
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Primary SEO -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#070b14" id="meta-theme-color" />
+
+    <!-- OpenGraph / LinkedIn -->
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:site_name" content={profile.brand.fullName} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    {profile.seo.twitterHandle && (
+      <meta name="twitter:creator" content={profile.seo.twitterHandle} />
+    )}
+
+    <!-- Structured Data (JSON-LD Person) -->
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+
+    <!-- Typography: Space Grotesk + Inter + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Zero-flash theme initialization (Dark default) -->
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var isDark = stored ? stored === 'dark' : true;
+          var root = document.documentElement;
+          root.classList.toggle('dark', isDark);
+          var meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', isDark ? '#070b14' : '#f6f9fc');
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+
+    <!-- Privacy-friendly Analytics Hook (inactive while provider === 'none') -->
+    {analytics.provider === 'plausible' && (
+      <script
+        defer
+        data-domain={analytics.domain}
+        src={analytics.scriptSrc ?? 'https://plausible.io/js/script.js'}
+      />
+    )}
+    {analytics.provider === 'umami' && (
+      <script defer src={analytics.scriptSrc} data-website-id={analytics.websiteId} />
+    )}
+    {analytics.provider === 'cloudflare' && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: analytics.token })}
+      />
+    )}
+  </head>
+
+  <body class="bg-[var(--bg)] text-[var(--fg)] antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--accent)]">
+    <!-- Skip to main content for keyboard accessibility -->
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-950"
+    >
+      Skip to main content
+    </a>
+
+    <Navbar />
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <!-- Scroll-reveal observer (respects prefers-reduced-motion) -->
+    <script is:inline>
+      (function () {
+        var elements = document.querySelectorAll('.reveal');
+        if (!elements.length) return;
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || !('IntersectionObserver' in window)) {
+          elements.forEach(function (el) {
+            el.classList.add('is-visible');
+          });
+          return;
+        }
+        function revealVisible() {
+          var vh = window.innerHeight || document.documentElement.clientHeight;
+          elements.forEach(function (el) {
+            if (el.classList.contains('is-visible')) return;
+            var rect = el.getBoundingClientRect();
+            if (rect.top <= vh - 24) {
+              el.classList.add('is-visible');
+              if (observer) observer.unobserve(el);
+            }
+          });
+        }
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+        );
+        elements.forEach(function (el) {
+          observer.observe(el);
+        });
+        window.addEventListener('scroll', revealVisible, { passive: true });
+        window.addEventListener('hashchange', function () {
+          setTimeout(revealVisible, 60);
+        });
+        revealVisible();
+      })();
+    </script>
+  </body>
+</html>

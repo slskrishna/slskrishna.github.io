@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import { profile } from '../data/profile';
+
+/**
+ * Scaffolded Projects / Case Studies section.
+ * Hidden while `profile.features.showProjects === false`.
+ * Add Markdown files in `src/content/projects/`, mark `draft: false`,
+ * and flip `showProjects: true` in `src/data/profile.ts` to activate.
+ */
+const projects = profile.features.showProjects
+  ? (await getCollection('projects', ({ data }) => !data.draft)).sort(
+      (a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.localeCompare(a.data.date)
+    )
+  : [];
+---
+
+{profile.features.showProjects && projects.length > 0 && (
+  <section
+    id="projects"
+    class="scroll-mt-20 border-t border-[var(--border)] py-20 sm:py-24"
+  >
+    <div class="mx-auto max-w-6xl px-5 sm:px-8">
+      <div class="reveal mb-12 max-w-2xl space-y-3">
+        <p class="section-eyebrow">03 / Selected Work</p>
+        <h2 class="text-3xl font-bold text-[var(--fg)] sm:text-4xl">
+          Projects &amp; Case Studies
+        </h2>
+        <p class="text-[var(--fg-muted)]">
+          Deep dives into architecture, dataset design, evaluation methodology, and production trade-offs.
+        </p>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2">
+        {projects.map((project, idx) => (
+          <a
+            href={`/projects/${project.id}`}
+            class="reveal glass-card group flex flex-col justify-between rounded-2xl p-6 transition-transform duration-200 hover:-translate-y-1 sm:p-7"
+            style={`transition-delay: ${Math.min(idx * 70, 220)}ms`}
+          >
+            <div>
+              <div class="flex items-center justify-between gap-3">
+                <span class="rounded-full border border-[var(--border)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-[0.7rem] text-[var(--accent)]">
+                  {project.data.category}
+                </span>
+                <span class="font-mono text-xs text-[var(--fg-subtle)]">
+                  {project.data.date}
+                </span>
+              </div>
+
+              <h3 class="mt-4 text-xl font-semibold text-[var(--fg)] transition-colors group-hover:text-[var(--accent)]">
+                {project.data.title}
+              </h3>
+
+              <p class="mt-2.5 text-sm leading-relaxed text-[var(--fg-muted)]">
+                {project.data.summary}
+              </p>
+
+              {project.data.metrics.length > 0 && (
+                <ul class="mt-4 flex flex-wrap gap-2">
+                  {project.data.metrics.map((metric) => (
+                    <li class="rounded-md border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-[0.7rem] text-[var(--accent)]">
+                      {metric}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div class="mt-6 flex items-center justify-between border-t border-[var(--border)] pt-4">
+              <ul class="flex flex-wrap gap-1.5">
+                {project.data.stack.slice(0, 4).map((tech) => (
+                  <li class="tech-pill">{tech}</li>
+                ))}
+              </ul>
+              <span class="shrink-0 font-mono text-xs font-medium text-[var(--accent)] transition-transform group-hover:translate-x-1">
+                Read →
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

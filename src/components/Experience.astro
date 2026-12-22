@@ -1,0 +1,101 @@
+---
+import { profile } from '../data/profile';
+
+/**
+ * Safely escapes HTML and converts `**bold**` markers into strong tags
+ * with crisp high-contrast styling for verified metrics.
+ */
+function formatHighlight(text: string): string {
+  const escaped = text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+  return escaped.replace(
+    /\*\*(.+?)\*\*/g,
+    '<strong class="font-semibold text-[var(--fg)]">$1</strong>'
+  );
+}
+---
+
+<section id="experience" class="scroll-mt-20 py-20 sm:py-24">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <div class="reveal mb-12 max-w-2xl space-y-3">
+      <p class="section-eyebrow">01 / Experience</p>
+      <h2 class="text-3xl font-bold text-[var(--fg)] sm:text-4xl">
+        Professional Timeline
+      </h2>
+      <p class="text-[var(--fg-muted)]">
+        Full-time engineering roles building production computer vision, model quantization, and ML systems.
+      </p>
+    </div>
+
+    <!-- Vertical glowing timeline -->
+    <div class="relative pl-7 sm:pl-10">
+      <!-- Vertical glowing spine -->
+      <div
+        class="pointer-events-none absolute left-[7px] top-2 bottom-2 w-px bg-gradient-to-b from-[var(--accent)] via-[var(--border-strong)] to-transparent sm:left-[11px]"
+        aria-hidden="true"
+      ></div>
+
+      <ol class="space-y-8">
+        {profile.experience.map((item, idx) => (
+          <li class="reveal relative" style={`transition-delay: ${Math.min(idx * 70, 220)}ms`}>
+            <!-- Glowing timeline node -->
+            <span
+              class="absolute -left-7 top-7 flex h-4 w-4 items-center justify-center sm:-left-10 sm:h-6 sm:w-6"
+              aria-hidden="true"
+            >
+              <span class="h-2.5 w-2.5 rounded-full border-2 border-[var(--accent)] bg-[var(--bg)] shadow-[0_0_12px_var(--accent-glow)] sm:h-3 sm:w-3"></span>
+            </span>
+
+            <article class="glass-card rounded-2xl p-6 sm:p-7">
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+                <div>
+                  <h3 class="text-xl font-semibold text-[var(--fg)]">
+                    {item.role}
+                  </h3>
+                  <p class="mt-0.5 text-sm font-medium text-[var(--accent)]">
+                    {item.company}
+                    <span class="text-[var(--fg-subtle)]"> · {item.location}</span>
+                  </p>
+                </div>
+                <span class="inline-flex w-fit shrink-0 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs text-[var(--accent)]">
+                  {item.period}
+                </span>
+              </div>
+
+              <!-- Sub-project tracks inside each role card -->
+              <div class="mt-6 space-y-6">
+                {item.projects.map((project, pIdx) => (
+                  <div class={pIdx > 0 ? 'border-t border-[var(--border)] pt-5' : ''}>
+                    <h4 class="font-display text-[0.98rem] font-semibold tracking-tight text-[var(--fg)]">
+                      {project.title}
+                    </h4>
+                    <ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-[var(--fg-muted)]">
+                      {project.highlights.map((bullet) => (
+                        <li class="flex items-start gap-3">
+                          <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                          <span set:html={formatHighlight(bullet)} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+
+              {item.stack.length > 0 && (
+                <ul class="mt-6 flex flex-wrap gap-2 border-t border-[var(--border)] pt-4" aria-label="Technologies used">
+                  {item.stack.map((tech) => (
+                    <li class="tech-pill">{tech}</li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>

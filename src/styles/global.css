@@ -1,0 +1,305 @@
+@import "tailwindcss";
+
+/* Class-based dark mode for Tailwind v4 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Design tokens — Dark Mode Default (Modern Dark Tech / AI) */
+:root {
+  --bg: #f6f9fc;
+  --bg-elevated: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.78);
+  --bg-glass-strong: rgba(255, 255, 255, 0.9);
+  --fg: #0b1220;
+  --fg-muted: #475569;
+  --fg-subtle: #64748b;
+  --border: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(14, 116, 144, 0.28);
+  --accent: #0891b2;
+  --accent-strong: #0e7490;
+  --accent-soft: rgba(8, 145, 178, 0.1);
+  --accent-glow: rgba(6, 182, 212, 0.22);
+  --grid-line: rgba(15, 23, 42, 0.045);
+  --shadow-card: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+  --canvas-node: 8, 145, 178;
+  --canvas-line: 14, 116, 144;
+  --canvas-alpha: 0.42;
+}
+
+.dark {
+  --bg: #070b14;
+  --bg-elevated: #0d1424;
+  --bg-glass: rgba(13, 20, 36, 0.66);
+  --bg-glass-strong: rgba(10, 16, 30, 0.84);
+  --fg: #e2e8f0;
+  --fg-muted: #94a3b8;
+  --fg-subtle: #64748b;
+  --border: rgba(148, 163, 184, 0.13);
+  --border-strong: rgba(34, 211, 238, 0.34);
+  --accent: #22d3ee;
+  --accent-strong: #06b6d4;
+  --accent-soft: rgba(34, 211, 238, 0.1);
+  --accent-glow: rgba(34, 211, 238, 0.2);
+  --grid-line: rgba(148, 163, 184, 0.055);
+  --shadow-card: 0 18px 45px -20px rgba(0, 0, 0, 0.65);
+  --canvas-node: 34, 211, 238;
+  --canvas-line: 6, 182, 212;
+  --canvas-alpha: 0.55;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--fg);
+    overflow-x: clip;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+/* Subtle architectural grid backdrop */
+.bg-grid-surface {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Glassmorphic surface card */
+.glass-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-card);
+  transition: border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+}
+
+.glass-card:hover {
+  border-color: var(--border-strong);
+}
+
+/* Monospace technical pill badge */
+.tech-pill {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1;
+  padding: 0.38rem 0.62rem;
+  border-radius: 9999px;
+  color: var(--fg-muted);
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border);
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.tech-pill:hover {
+  color: var(--accent);
+  border-color: var(--border-strong);
+  background: var(--accent-soft);
+}
+
+/* Primary cyan button */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.72rem 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--accent);
+  color: #041118;
+  box-shadow: 0 0 0 1px transparent, 0 10px 28px -10px var(--accent-glow);
+  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+}
+
+.dark .btn-primary {
+  color: #041118;
+}
+
+:not(.dark) .btn-primary {
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 0 0 1px var(--border-strong), 0 14px 32px -10px var(--accent-glow);
+}
+
+/* Secondary outline button */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  font-size: 0.92rem;
+  padding: 0.72rem 1.15rem;
+  border-radius: 0.75rem;
+  color: var(--fg);
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  transition: transform 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.btn-secondary:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+
+/* Scroll reveal animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1), transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Section heading eyebrow */
+.section-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .btn-primary:hover,
+  .btn-secondary:hover,
+  .glass-card:hover {
+    transform: none;
+  }
+}
+
+/* Article prose styling for future project case studies */
+.case-study-prose {
+  color: var(--fg-muted);
+  line-height: 1.75;
+}
+
+.case-study-prose h2 {
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  margin-top: 2.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.case-study-prose h3 {
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-top: 1.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.case-study-prose p {
+  margin-bottom: 1.1rem;
+}
+
+.case-study-prose ul,
+.case-study-prose ol {
+  margin: 0.75rem 0 1.25rem 1.25rem;
+  list-style-type: disc;
+}
+
+.case-study-prose li {
+  margin-bottom: 0.4rem;
+}
+
+.case-study-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 0.14rem 0.38rem;
+  border-radius: 0.35rem;
+}
+
+.case-study-prose pre {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--border);
+  background: #0b1220 !important;
+  color: #e2e8f0;
+  overflow-x: auto;
+  margin: 1.25rem 0 1.5rem;
+}
+
+.case-study-prose pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.case-study-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.case-study-prose blockquote {
+  border-left: 2px solid var(--accent);
+  padding-left: 1rem;
+  margin: 1.25rem 0;
+  color: var(--fg);
+  font-style: italic;
+}
